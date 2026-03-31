@@ -24,6 +24,9 @@ function createContext() {
       if (method === "conversations.mark") {
         return { ok: true };
       }
+      if (method === "conversations.join") {
+        return { ok: true, channel: { id: "C1", name: "general" } };
+      }
       return {
         channels: [{ id: "C1", name: "general" }],
         response_metadata: { next_cursor: "n1" },
@@ -319,5 +322,68 @@ describe("channel mark command", () => {
     expect(markCall).toBeDefined();
     expect(markCall?.params.ts).toBe("1234567890.123456");
     expect(process.exitCode).toBe(0);
+  });
+});
+
+describe("channel join command", () => {
+  const originalLog = console.log;
+  const originalError = console.error;
+
+  beforeEach(() => {
+    process.exitCode = 0;
+  });
+
+  afterEach(() => {
+    process.exitCode = 0;
+    console.log = originalLog;
+    console.error = originalError;
+  });
+
+  test("joins by channel ID", async () => {
+    const { ctx, calls } = createContext();
+    const program = new Command();
+    registerChannelCommand({ program, ctx });
+    const log = mock(() => {});
+    console.log = log as typeof console.log;
+
+    await program.parseAsync(["channel", "join", "C12345"], { from: "user" });
+
+    const joinCall = calls.find((c) => c.method === "conversations.join");
+    expect(joinCall).toBeDefined();
+    expect(log).toHaveBeenCalled();
+    expect(process.exitCode).toBe(0);
+  });
+
+  test("joins by channel name (resolves via search)", async () => {
+    const { ctx, calls } = createContext();
+    const program = new Command();
+    registerChannelCommand({ program, ctx });
+    const log = mock(() => {});
+    console.log = log as typeof console.log;
+
+    await program.parseAsync(["channel", "join", "#general"], { from: "user" });
+
+    expect(calls.some((c) => c.method === "search.messages")).toBe(true);
+    const joinCall = calls.find((c) => c.method === "conversations.join");
+    expect(joinCall).toBeDefined();
+    expect(joinCall?.params.channel).toBe("C1");
+    expect(log).toHaveBeenCalled();
+    expect(process.exitCode).toBe(0);
+  });
+
+  test("outputs JSON with channel info", async () => {
+    const { ctx } = createContext();
+    const program = new Command();
+    registerChannelCommand({ program, ctx });
+    let output = "";
+    console.log = ((msg: string) => {
+      output = msg;
+    }) as typeof console.log;
+
+    await program.parseAsync(["channel", "join", "C12345"], { from: "user" });
+
+    const parsed = JSON.parse(output);
+    expect(parsed.channel.id).toBe("C1");
+    expect(parsed.channel.name).toBe("general");
   });
 });

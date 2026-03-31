@@ -125,6 +125,22 @@ export async function inviteExternalUsersToChannel(
   };
 }
 
+export async function joinConversation(
+  client: SlackApiClient,
+  input: { channelId: string },
+): Promise<{ channel: { id: string; name: string } }> {
+  const resp = await client.api("conversations.join", { channel: input.channelId });
+  const channel = isRecord(resp.channel) ? resp.channel : null;
+  const id = channel ? getString(channel.id) : undefined;
+  const name = channel ? getString(channel.name) : undefined;
+
+  if (!id || !name) {
+    throw new Error("conversations.join returned no channel");
+  }
+
+  return { channel: { id, name } };
+}
+
 function isLikelyEmail(input: string): boolean {
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.trim());
 }

@@ -100,6 +100,9 @@ Run `agent-slack --help` (or `agent-slack <command> --help`) for the full option
   - Marks a channel/DM as read up to the given message timestamp (`conversations.mark`)
   - URL target extracts channel, ts, and workspace automatically; `--ts` optionally overrides the URL timestamp; `--workspace` is rejected
   - Channel name/ID target requires `--ts`
+- `agent-slack channel join <channel> [--workspace <url-or-unique-substring>]`
+  - Joins a public channel (`conversations.join`)
+  - `<channel>`: `#general`, `general`, or `C...`
 
 ## Search
 
