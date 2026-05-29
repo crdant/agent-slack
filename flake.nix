@@ -26,5 +26,18 @@
           name = "agent-slack";
         };
       };
+
+      devShells.default = pkgs.mkShell {
+        packages = with pkgs; [
+          bun
+          git
+        ];
+
+        shellHook = ''
+          echo "agent-slack dev shell"
+          echo "  bun $(bun --version)"
+          echo "  Run 'bun install' to install Node dependencies"
+        '';
+      };
     });
 }
