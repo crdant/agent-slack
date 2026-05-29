@@ -13,6 +13,8 @@ release
 
 # local
 .cache
+.direnv
+.envrc
 .tmp
 .tmp-downloads
 tmp_pyenv
