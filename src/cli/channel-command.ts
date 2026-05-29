@@ -12,6 +12,7 @@ import {
   inviteExternalUsersToChannel,
   inviteUsersToChannel,
   joinConversation,
+  leaveConversation,
   parseInviteUsersCsv,
   splitEmailsFromInviteTargets,
 } from "../slack/channel-admin.ts";
@@ -303,6 +304,38 @@ export function registerChannelCommand(input: { program: Command; ctx: CliContex
             const { client } = await input.ctx.getClientForWorkspace(workspaceUrl);
             const channelId = await resolveChannelId(client, channelArg);
             return await joinConversation(client, { channelId });
+          },
+        });
+        console.log(JSON.stringify(pruneEmpty(payload), null, 2));
+      } catch (err: unknown) {
+        console.error(input.ctx.errorMessage(err));
+        process.exitCode = 1;
+      }
+    });
+
+  channelCmd
+    .command("leave")
+    .description("Leave a channel")
+    .argument("<channel>", "Channel name (#general, general) or ID (C...)")
+    .option(
+      "--workspace <url>",
+      "Workspace selector (full URL or unique substring; required if you have multiple workspaces)",
+    )
+    .action(async (...args) => {
+      const [channelArg, options] = args as [string, { workspace?: string }];
+      try {
+        const workspaceUrl = input.ctx.effectiveWorkspaceUrl(options.workspace);
+        await input.ctx.assertWorkspaceSpecifiedForChannelNames({
+          workspaceUrl,
+          channels: [channelArg],
+        });
+
+        const payload = await input.ctx.withAutoRefresh({
+          workspaceUrl,
+          work: async () => {
+            const { client } = await input.ctx.getClientForWorkspace(workspaceUrl);
+            const channelId = await resolveChannelId(client, channelArg);
+            return await leaveConversation(client, { channelId });
           },
         });
         console.log(JSON.stringify(pruneEmpty(payload), null, 2));

@@ -103,6 +103,9 @@ Run `agent-slack --help` (or `agent-slack <command> --help`) for the full option
 - `agent-slack channel join <channel> [--workspace <url-or-unique-substring>]`
   - Joins a public channel (`conversations.join`)
   - `<channel>`: `#general`, `general`, or `C...`
+- `agent-slack channel leave <channel> [--workspace <url-or-unique-substring>]`
+  - Leaves a channel (`conversations.leave`)
+  - `<channel>`: `#general`, `general`, or `C...`
 
 ## Search
 

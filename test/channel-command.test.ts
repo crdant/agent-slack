@@ -27,6 +27,9 @@ function createContext() {
       if (method === "conversations.join") {
         return { ok: true, channel: { id: "C1", name: "general" } };
       }
+      if (method === "conversations.leave") {
+        return { ok: true };
+      }
       return {
         channels: [{ id: "C1", name: "general" }],
         response_metadata: { next_cursor: "n1" },

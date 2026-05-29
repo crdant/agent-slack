@@ -141,6 +141,14 @@ export async function joinConversation(
   return { channel: { id, name } };
 }
 
+export async function leaveConversation(
+  client: SlackApiClient,
+  input: { channelId: string },
+): Promise<{ ok: true; not_in_channel?: boolean }> {
+  const resp = await client.api("conversations.leave", { channel: input.channelId });
+  return { ok: true, not_in_channel: resp.not_in_channel === true ? true : undefined };
+}
+
 function isLikelyEmail(input: string): boolean {
   return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(input.trim());
 }
